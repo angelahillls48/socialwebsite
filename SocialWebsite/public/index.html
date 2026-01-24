@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialHub - Connect, Share & Chat</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app" id="app">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <h1 class="logo">SocialHub</h1>
+                <div class="nav-menu" id="navMenu" style="display: none;">
+                    <a href="#" class="nav-link" onclick="showHome(); return false;">Home</a>
+                    <a href="#" class="nav-link" onclick="showMessages(); return false;">Messages</a>
+                    <a href="#" class="nav-link" onclick="showArticles(); return false;">Articles</a>
+                    <a href="#" class="nav-link" onclick="showProfile(); return false;">Profile</a>
+                    <a href="#" class="nav-link logout-btn" onclick="logout(); return false;">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Auth Section -->
+        <div id="authSection" class="auth-section">
+            <div class="auth-container">
+                <h2 id="authTitle">Login to SocialHub</h2>
+                <form id="authForm">
+                    <div id="registerFields" style="display: none;">
+                        <input type="text" id="registerUsername" placeholder="Username" required>
+                        <input type="email" id="registerEmail" placeholder="Email" required>
+                    </div>
+                    <input type="email" id="authEmail" placeholder="Email" required>
+                    <input type="password" id="authPassword" placeholder="Password" required>
+                    <button type="submit" id="authBtn">Login</button>
+                </form>
+                <p id="toggleAuth">Don't have an account? <a href="#" onclick="toggleAuth(); return false;">Register</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="mainContent" class="main-content" style="display: none;">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="user-card" id="userCard">
+                    <h3 id="sidebarUsername">User</h3>
+                    <p id="sidebarBio">Bio here</p>
+                    <button onclick="showProfile()" class="btn-edit">View Profile</button>
+                </div>
+
+                <div class="menu-section">
+                    <h4>Menu</h4>
+                    <ul>
+                        <li><a href="#" onclick="showHome()">📰 Feed</a></li>
+                        <li><a href="#" onclick="showMessages()">💬 Messages</a></li>
+                        <li><a href="#" onclick="showArticles()">📚 Articles</a></li>
+                        <li><a href="#" onclick="showProfile()">👤 Profile</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Feed -->
+            <main class="feed">
+                <!-- Home Feed -->
+                <section id="homeSection" class="section">
+                    <div class="post-composer">
+                        <div class="composer-header">
+                            <img src="https://via.placeholder.com/40" alt="Your Avatar" id="composerAvatar"
+                                class="composer-avatar">
+                            <input type="text" id="postInput" placeholder="What's on your mind?" class="post-input"
+                                onclick="focusPostInput()">
+                        </div>
+                        <div id="composerExpanded" class="composer-expanded" style="display: none;">
+                            <textarea id="postContent" placeholder="Share your thoughts..."
+                                class="post-textarea"></textarea>
+                            <input type="text" id="postImageUrl" placeholder="Image URL (optional)" class="post-input">
+                            <div class="composer-actions">
+                                <button onclick="cancelPost()" class="btn-cancel">Cancel</button>
+                                <button onclick="createPost()" class="btn-primary">Post</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="postsContainer" class="posts-container">
+                        <!-- Posts will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Messages Section -->
+                <section id="messagesSection" class="section" style="display: none;">
+                    <div class="messages-container">
+                        <div class="conversations-list" id="conversationsList">
+                            <!-- Conversations will load here -->
+                        </div>
+                        <div class="chat-window" id="chatWindow">
+                            <div class="chat-header" id="chatHeader">
+                                <h3>Select a conversation</h3>
+                            </div>
+                            <div id="messagesDisplay" class="messages-display">
+                                <!-- Messages will load here -->
+                            </div>
+                            <div id="messageInputArea" class="message-input-area" style="display: none;">
+                                <input type="text" id="messageInput" placeholder="Type a message..."
+                                    class="message-input">
+                                <button onclick="sendMessage()" class="btn-send">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Articles Section -->
+                <section id="articlesSection" class="section" style="display: none;">
+                    <div class="articles-header">
+                        <h2>Articles & Information</h2>
+                        <button onclick="showArticleForm()" class="btn-primary">+ New Article</button>
+                    </div>
+
+                    <div id="articleFormContainer" class="article-form" style="display: none;">
+                        <form onsubmit="createArticle(event)">
+                            <input type="text" id="articleTitle" placeholder="Article Title" required>
+                            <select id="articleCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Science">Science</option>
+                                <option value="Health">Health</option>
+                                <option value="Education">Education</option>
+                                <option value="Business">Business</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <textarea id="articleContent" placeholder="Write your article..." required></textarea>
+                            <input type="text" id="articleImage" placeholder="Image URL (optional)">
+                            <div class="form-actions">
+                                <button type="button" onclick="closeArticleForm()" class="btn-cancel">Cancel</button>
+                                <button type="submit" class="btn-primary">Publish</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="articlesContainer" class="articles-container">
+                        <!-- Articles will load here -->
+                    </div>
+                </section>
+
+                <!-- Profile Section -->
+                <section id="profileSection" class="section" style="display: none;">
+                    <div class="profile-container">
+                        <div class="profile-header">
+                            <img src="https://via.placeholder.com/150" alt="Avatar" id="profileAvatar"
+                                class="profile-avatar">
+                            <div class="profile-info">
+                                <h2 id="profileUsername">User</h2>
+                                <p id="profileEmail">email@example.com</p>
+                                <p id="profileBio">Bio</p>
+                                <button onclick="showEditProfile()" class="btn-secondary">Edit Profile</button>
+                            </div>
+                        </div>
+
+                        <div id="editProfileForm" class="edit-profile-form" style="display: none;">
+                            <h3>Edit Profile</h3>
+                            <input type="text" id="editAvatar" placeholder="Avatar URL" class="form-input">
+                            <textarea id="editBio" placeholder="Write your bio..." class="form-input"></textarea>
+                            <div class="form-actions">
+                                <button onclick="closeEditProfile()" class="btn-cancel">Cancel</button>
+                                <button onclick="updateProfile()" class="btn-primary">Save Changes</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-posts">
+                            <h3>My Posts</h3>
+                            <div id="myPostsContainer" class="posts-container">
+                                <!-- User's posts will load here -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Right Sidebar Trends -->
+            <aside class="trends-sidebar">
+                <div class="trends-box">
+                    <h3>Trending Topics</h3>
+                    <div class="trend-item">
+                        <span class="trend-tag">#Technology</span>
+                        <p class="trend-count">12.5K posts</p>
+                    </div>
+                    <div class="trend-item">
+                        <span class="trend-tag">#Science</span>
+                        <p class="trend-count">8.2K posts</p>
+                    </div>
+                    <div class="trend-item">
+                        <span class="trend-tag">#Learning</span>
+                        <p class="trend-count">15.3K posts</p>
+                    </div>
+                    <div class="trend-item">
+                        <span class="trend-tag">#Business</span>
+                        <p class="trend-count">10.1K posts</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

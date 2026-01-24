@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SchoolHub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+        }
+
+        /* AUTH PAGE */
+        .auth {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+        }
+
+        .auth-box {
+            background: white;
+            padding: 50px;
+            border-radius: 10px;
+            width: 400px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-box h2 {
+            color: #1e40af;
+            margin-bottom: 5px;
+        }
+
+        .auth-box p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .auth-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .auth-box select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .auth-box button {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .auth-box button:hover {
+            background: #1e3a8a;
+        }
+
+        .auth-box .toggle {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+        }
+
+        .auth-box .toggle a {
+            color: #1e40af;
+            cursor: pointer;
+        }
+
+        /* MAIN PAGE */
+        .main {
+            display: none;
+        }
+
+        .main.active {
+            display: grid;
+            grid-template-columns: 250px 1fr 250px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            grid-column: 1/-1;
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .navbar h1 {
+            font-size: 24px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+        }
+
+        .navbar-menu a {
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .navbar-menu a:hover {
+            opacity: 0.8;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+        }
+
+        .user-card {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .user-card img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid #3b82f6;
+        }
+
+        .user-card h4 {
+            margin-top: 10px;
+        }
+
+        .user-card .role {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .menu-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f5f5f5;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: #e0e7ff;
+        }
+
+        .content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.show {
+            display: block;
+        }
+
+        .post {
+            background: #f9fafb;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .post-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .post-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .post-header div {
+            flex: 1;
+        }
+
+        .post-header h4 {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .post-header p {
+            margin: 3px 0;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .post-content {
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+
+        .post-category {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .post-delete {
+            background: red;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            float: right;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: Arial;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+        }
+
+        .form-group button {
+            width: 100%;
+            padding: 10px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .form-group button:hover {
+            background: #1e3a8a;
+        }
+
+        .announce {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .announce h4 {
+            color: #92400e;
+        }
+
+        .msg-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+
+        .msg-item {
+            padding: 8px;
+            background: #f5f5f5;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .msg-item:hover {
+            background: #e0e7ff;
+        }
+
+        .msg-display {
+            height: 300px;
+            overflow-y: auto;
+            background: #f9fafb;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .msg-bubble {
+            margin: 8px 0;
+        }
+
+        .msg-text {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 70%;
+        }
+
+        .msg-mine {
+            text-align: right;
+        }
+
+        .msg-mine .msg-text {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .msg-other .msg-text {
+            background: #f5f5f5;
+        }
+
+        .trends {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+
+        .trends h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+        }
+
+        .trend-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f5f5f5;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: Arial;
+            min-height: 80px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            .main.active {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN/REGISTER PAGE -->
+    <div class="auth" id="authPage">
+        <div class="auth-box">
+            <h2 id="authTitle">Login</h2>
+            <p>SchoolHub - School Communication</p>
+
+            <div id="regFields" style="display:none;">
+                <input type="text" id="regName" placeholder="Full Name">
+                <input type="email" id="regEmail" placeholder="Email">
+                <select id="regRole">
+                    <option value="">Select Role</option>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                </select>
+            </div>
+
+            <input type="email" id="loginEmail" placeholder="Email">
+            <input type="password" id="loginPassword" placeholder="Password">
+
+            <button onclick="handleAuth()">Login</button>
+
+            <div class="toggle">
+                <span id="toggleMsg">Don't have account?</span>
+                <a onclick="toggleAuth()">Register</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN PAGE -->
+    <div class="main" id="mainPage">
+        <!-- NAVBAR -->
+        <div class="navbar">
+            <h1>🎓 SchoolHub</h1>
+            <div class="navbar-menu">
+                <a onclick="showTab('home')">Home</a>
+                <a onclick="showTab('announce')">Announcements</a>
+                <a onclick="showTab('messages')">Messages</a>
+                <a onclick="showTab('profile')">Profile</a>
+                <a id="adminLink" onclick="showTab('admin')" style="display:none;">Admin</a>
+                <a onclick="logout()">Logout</a>
+            </div>
+        </div>
+
+        <!-- LEFT SIDEBAR -->
+        <div class="sidebar">
+            <div class="user-card">
+                <img id="userImg" src="https://via.placeholder.com/70">
+                <h4 id="userName">User</h4>
+                <p id="userEmail">email@school.com</p>
+                <div class="role" id="userRole">Student</div>
+            </div>
+            <h3>Menu</h3>
+            <div class="menu-item" onclick="showTab('home')">📰 Feed</div>
+            <div class="menu-item" onclick="showTab('announce')">📢 Announcements</div>
+            <div class="menu-item" onclick="showTab('messages')">💬 Messages</div>
+            <div class="menu-item" onclick="showTab('profile')">👤 Profile</div>
+            <div class="menu-item" id="adminMenu" onclick="showTab('admin')" style="display:none;">⚙️ Admin</div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="content">
+            <!-- HOME -->
+            <div id="home" class="section show">
+                <h2>📰 Notice Board</h2>
+                <div class="announce">
+                    <h4>Welcome to msbuyinghub!</h4>
+                    <p>Post updates, share information, and communicate with your school community.</p>
+                </div>
+                <input type="text" id="searchPosts" placeholder="🔍 Search posts..." onkeyup="searchPosts()"
+                    style="width:100%; padding:10px; margin:10px 0; border:1px solid #ddd; border-radius:5px;">
+                <h3>Create Post</h3>
+                <select id="postCat">
+                    <option value="">Select Category</option>
+                    <option value="Classes">Classes</option>
+                    <option value="Homework">Homework</option>
+                    <option value="Exams">Exams</option>
+                    <option value="Events">Events</option>
+                    <option value="News">News</option>
+                </select>
+                <textarea id="postText" placeholder="What's happening?"></textarea>
+                <button onclick="createPost()">Post Update</button>
+                <div id="postsFeed"></div>
+            </div>
+
+            <!-- ANNOUNCEMENTS -->
+            <div id="announce" class="section">
+                <h2>📢 Official Announcements</h2>
+                <div id="announceList"></div>
+                <div id="adminAnnounce" style="display:none;">
+                    <h3>Post Announcement</h3>
+                    <input type="text" id="annTitle" placeholder="Title">
+                    <textarea id="annText" placeholder="Announcement..."></textarea>
+                    <select id="annPriority">
+                        <option value="General">General</option>
+                        <option value="Important">Important</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                    <button onclick="postAnnounce()">Post</button>
+                </div>
+            </div>
+
+            <!-- MESSAGES -->
+            <div id="messages" class="section">
+                <h2>💬 Messages</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4>Users</h4>
+                        <div id="usersList" class="msg-list"></div>
+                    </div>
+                    <div>
+                        <h4 id="chatName">Select User</h4>
+                        <div id="msgDisplay" class="msg-display"></div>
+                        <div id="msgInputBox" style="display:none;">
+                            <input type="text" id="msgText" placeholder="Message...">
+                            <button onclick="sendMsg()"
+                                style="width:100%; padding:8px; background:#1e40af; color:white; border:none; border-radius:3px; cursor:pointer; margin-top:5px;">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFILE -->
+            <div id="profile" class="section">
+                <h2>👤 My Profile</h2>
+                <div style="text-align:center; margin:20px 0;">
+                    <img id="profImg" src="https://via.placeholder.com/100"
+                        style="width:100px; height:100px; border-radius:50%; border:3px solid #3b82f6;">
+                    <h3 id="profName">User</h3>
+                    <p id="profEmail">email@school.com</p>
+                </div>
+                <input type="text" id="bioEdit" placeholder="Bio">
+                <input type="text" id="imgEdit" placeholder="Avatar URL">
+                <button onclick="updateProfile()">Save Profile</button>
+                <h3 style="margin-top:20px;">My Posts</h3>
+                <div id="myPosts"></div>
+            </div>
+
+            <!-- ADMIN -->
+            <div id="admin" class="section">
+                <h2>⚙️ Admin Panel</h2>
+                <h3>Manage Posts</h3>
+                <div id="adminPosts"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="trends">
+            <h3>📌 Info</h3>
+            <div class="trend-item">📚 Categories: Classes, Homework, Exams, Events, News</div>
+            <div class="trend-item">📢 Use Announcements for official updates</div>
+            <div class="trend-item">💬 Message other users directly</div>
+            <div class="trend-item">👥 Teachers can manage content</div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentChat = null;
+        let isRegisterMode = false;
+
+        // STORAGE
+        function saveStore(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+        function getStore(key, def = []) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch (e) { return def; } }
+
+        // AUTH
+        function toggleAuth() {
+            isRegisterMode = !isRegisterMode;
+            const title = document.getElementById('authTitle');
+            const fields = document.getElementById('regFields');
+            const msg = document.getElementById('toggleMsg');
+
+            if (isRegisterMode) {
+                title.textContent = 'Register';
+                fields.style.display = 'block';
+                msg.textContent = 'Have account?';
+            } else {
+                title.textContent = 'Login';
+                fields.style.display = 'none';
+                msg.textContent = "Don't have account?";
+            }
+        }
+
+        function handleAuth() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const pwd = document.getElementById('loginPassword').value.trim();
+
+            if (!email || !pwd) { alert('Fill all fields'); return; }
+
+            let users = getStore('users', []);
+
+            if (isRegisterMode) {
+                const name = document.getElementById('regName').value.trim();
+                const role = document.getElementById('regRole').value;
+
+                if (!name || !role) { alert('Fill all fields'); return; }
+                if (users.find(u => u.email === email)) { alert('Email exists'); return; }
+
+                users.push({
+                    id: Date.now() + Math.random(),
+                    name, email, pwd, role,
+                    img: 'https://via.placeholder.com/70',
+                    bio: 'Hello!'
+                });
+                saveStore('users', users);
+                currentUser = users[users.length - 1];
+                goToMain();
+            } else {
+                const user = users.find(u => u.email === email && u.pwd === pwd);
+                if (!user) { alert('Invalid login'); return; }
+                currentUser = user;
+                goToMain();
+            }
+        }
+
+        function goToMain() {
+            document.getElementById('authPage').style.display = 'none';
+            document.getElementById('mainPage').classList.add('active');
+
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('userImg').src = currentUser.img;
+            document.getElementById('userRole').textContent = currentUser.role;
+
+            document.getElementById('profName').textContent = currentUser.name;
+            document.getElementById('profEmail').textContent = currentUser.email;
+            document.getElementById('profImg').src = currentUser.img;
+            document.getElementById('bioEdit').value = currentUser.bio;
+            document.getElementById('imgEdit').value = currentUser.img;
+
+            if (currentUser.role === 'teacher') {
+                document.getElementById('adminLink').style.display = 'inline';
+                document.getElementById('adminMenu').style.display = 'block';
+                document.getElementById('adminAnnounce').style.display = 'block';
+            }
+
+            loadFeed();
+            loadAnnounce();
+            loadUsers();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('mainPage').classList.remove('active');
+            document.getElementById('authPage').style.display = 'flex';
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('regName').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regRole').value = '';
+            isRegisterMode = false;
+            document.getElementById('authTitle').textContent = 'Login';
+            document.getElementById('regFields').style.display = 'none';
+            document.getElementById('toggleMsg').textContent = "Don't have account?";
+        }
+
+        // TABS
+        function showTab(tab) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('show'));
+            document.getElementById(tab).classList.add('show');
+
+            if (tab === 'home') loadFeed();
+            else if (tab === 'messages') loadConv();
+            else if (tab === 'admin') loadAdmin();
+        }
+
+        // POSTS
+        function createPost() {
+            const text = document.getElementById('postText').value.trim();
+            const cat = document.getElementById('postCat').value;
+
+            if (!text || !cat) { alert('Fill all fields'); return; }
+
+            let posts = getStore('posts', []);
+            posts.push({
+                id: Date.now() + Math.random(),
+                userId: currentUser.id,
+                text, cat,
+                time: new Date().toLocaleDateString(),
+                announce: false
+            });
+            saveStore('posts', posts);
+            document.getElementById('postText').value = '';
+            document.getElementById('postCat').value = '';
+            loadFeed();
+        }
+
+        function loadFeed() {
+            let posts = getStore('posts', []).filter(p => !p.announce);
+            let users = getStore('users', []);
+            let html = '';
+
+            posts.reverse().forEach(p => {
+                const user = users.find(u => u.id === p.userId);
+                if (!user) return;
+                const canDel = currentUser.id === p.userId ? `<button class="post-delete" onclick="delPost(${p.id})">Delete</button>` : '';
+
+                html += `
+            <div class="post">
+                <div class="post-header">
+                    <img src="${user.img}">
+                    <div>
+                        <h4>${user.name} (${user.role})</h4>
+                        <p>${p.time}</p>
+                    </div>
+                    ${canDel}
+                </div>
+                <span class="post-category">${p.cat}</span>
+                <div class="post-content">${p.text}</div>
+            </div>
+        `;
+            });
+
+            document.getElementById('postsFeed').innerHTML = html || '<p>No posts yet</p>';
+        }
+
+        function delPost(id) {
+            if (!confirm('Delete?')) return;
+            let posts = getStore('posts', []).filter(p => p.id !== id);
+            saveStore('posts', posts);
+            loadFeed();
+        }
+
+        function searchPosts() {
+            const searchText = document.getElementById('searchPosts').value.toLowerCase().trim();
+            let posts = getStore('posts', []).filter(p => !p.announce);
+            let users = getStore('users', []);
+
+            if (searchText) {
+                posts = posts.filter(p =>
+                    p.text.toLowerCase().includes(searchText) ||
+                    p.cat.toLowerCase().includes(searchText)
+                );
+            }
+
+            let html = '';
+            posts.reverse().forEach(p => {
+                const user = users.find(u => u.id === p.userId);
+                if (!user) return;
+                const canDel = currentUser.id === p.userId ? `<button class="post-delete" onclick="delPost(${p.id})">Delete</button>` : '';
+
+                html += `
+            <div class="post">
+                <div class="post-header">
+                    <img src="${user.img}">
+                    <div>
+                        <h4>${user.name} (${user.role})</h4>
+                        <p>${p.time}</p>
+                    </div>
+                    ${canDel}
+                </div>
+                <span class="post-category">${p.cat}</span>
+                <div class="post-content">${p.text}</div>
+            </div>
+        `;
+            });
+
+            document.getElementById('postsFeed').innerHTML = html || '<p>No posts found</p>';
+        }
+
+        // ANNOUNCEMENTS
+        function postAnnounce() {
+            const title = document.getElementById('annTitle').value.trim();
+            const text = document.getElementById('annText').value.trim();
+            const pri = document.getElementById('annPriority').value;
+
+            if (!title || !text) { alert('Fill all fields'); return; }
+
+            let posts = getStore('posts', []);
+            posts.push({
+                id: Date.now() + Math.random(),
+                userId: currentUser.id,
+                text: `<strong>${title}</strong><br><br>${text}`,
+                cat: pri,
+                time: new Date().toLocaleDateString(),
+                announce: true
+            });
+            saveStore('posts', posts);
+            document.getElementById('annTitle').value = '';
+            document.getElementById('annText').value = '';
+            document.getElementById('annPriority').value = 'General';
+            alert('Announcement posted!');
+            loadAnnounce();
+        }
+
+        function loadAnnounce() {
+            let posts = getStore('posts', []).filter(p => p.announce);
+            let users = getStore('users', []);
+            let html = '';
+
+            posts.reverse().forEach(p => {
+                const user = users.find(u => u.id === p.userId);
+                if (!user) return;
+                html += `
+            <div class="announce" style="background: #fef08a; border-left-color: #eab308;">
+                <div class="post-header">
+                    <img src="${user.img}">
+                    <div>
+                        <h4>${user.name} <span style="background:#dc2626;color:white;padding:2px 6px;border-radius:3px;font-size:11px;">ANNOUNCEMENT</span></h4>
+                        <p>${p.time}</p>
+                    </div>
+                </div>
+                <span class="post-category" style="background:#fed7aa;color:#9a3412;">${p.cat}</span>
+                <div class="post-content">${p.text}</div>
+            </div>
+        `;
+            });
+
+            document.getElementById('announceList').innerHTML = html || '<p>No announcements</p>';
+        }
+
+        // MESSAGES
+        function loadUsers() {
+            let users = getStore('users', []).filter(u => u.id !== currentUser.id);
+            let html = '';
+
+            users.forEach(u => {
+                const role = u.role === 'teacher' ? '👨‍🏫' : '👨‍🎓';
+                html += `<div class="msg-item" onclick="openChat('${u.id}')">${role} ${u.name}</div>`;
+            });
+
+            document.getElementById('usersList').innerHTML = html || '<p>No users</p>';
+        }
+
+        function openChat(userId) {
+            currentChat = userId;
+            const users = getStore('users', []);
+            const user = users.find(u => u.id == userId);
+
+            document.getElementById('chatName').textContent = 'Chat with ' + user.name;
+            document.getElementById('msgInputBox').style.display = 'block';
+            loadMsgs();
+        }
+
+        function sendMsg() {
+            const text = document.getElementById('msgText').value.trim();
+            if (!text || !currentChat) { alert('Select user'); return; }
+
+            let msgs = getStore('messages', []);
+            msgs.push({
+                id: Date.now(),
+                from: currentUser.id,
+                to: currentChat,
+                text,
+                time: new Date().toLocaleTimeString()
+            });
+            saveStore('messages', msgs);
+            document.getElementById('msgText').value = '';
+            loadMsgs();
+        }
+
+        function loadMsgs() {
+            if (!currentChat) return;
+
+            let msgs = getStore('messages', []).filter(m =>
+                (m.from === currentUser.id && m.to == currentChat) ||
+                (m.from == currentChat && m.to === currentUser.id)
+            );
+
+            let html = '';
+            msgs.forEach(m => {
+                const isMine = m.from === currentUser.id;
+                html += `<div class="msg-bubble ${isMine ? 'msg-mine' : 'msg-other'}">
+            <span class="msg-text">${m.text}</span>
+        </div>`;
+            });
+
+            const display = document.getElementById('msgDisplay');
+            display.innerHTML = html;
+            display.scrollTop = display.scrollHeight;
+        }
+
+        function loadConv() {
+            let msgs = getStore('messages', []);
+            let convos = new Set();
+
+            msgs.forEach(m => {
+                if (m.from === currentUser.id) convos.add(m.to);
+                else convos.add(m.from);
+            });
+
+            let users = getStore('users', []);
+            let html = '';
+
+            convos.forEach(userId => {
+                const user = users.find(u => u.id == userId);
+                if (user) {
+                    const role = user.role === 'teacher' ? '👨‍🏫' : '👨‍🎓';
+                    html += `<div class="msg-item" onclick="openChat('${user.id}')">${role} ${user.name}</div>`;
+                }
+            });
+
+            document.getElementById('usersList').innerHTML = html || '<p>Start a conversation</p>';
+        }
+
+        // PROFILE
+        function updateProfile() {
+            const bio = document.getElementById('bioEdit').value.trim();
+            const img = document.getElementById('imgEdit').value.trim();
+
+            if (!bio || !img) { alert('Fill all fields'); return; }
+
+            let users = getStore('users', []);
+            const idx = users.findIndex(u => u.id === currentUser.id);
+
+            if (idx > -1) {
+                users[idx].bio = bio;
+                users[idx].img = img;
+                currentUser = users[idx];
+                saveStore('users', users);
+
+                document.getElementById('userImg').src = img;
+                document.getElementById('profImg').src = img;
+
+                alert('Profile updated!');
+            }
+        }
+
+        // ADMIN
+        function loadAdmin() {
+            let posts = getStore('posts', []);
+            let users = getStore('users', []);
+            let html = '';
+
+            posts.reverse().forEach(p => {
+                const user = users.find(u => u.id === p.userId);
+                if (!user) return;
+                html += `
+            <div style="background:#f5f5f5;padding:10px;margin:10px 0;border-radius:5px;">
+                <p><strong>${user.name}</strong> ${p.announce ? '📢' : '📝'}</p>
+                <p>${p.text.substring(0, 50)}...</p>
+                <button onclick="delPostAdmin(${p.id})" style="background:red;color:white;border:none;padding:5px 10px;border-radius:3px;cursor:pointer;">Delete</button>
+            </div>
+        `;
+            });
+
+            document.getElementById('adminPosts').innerHTML = html || '<p>No posts</p>';
+        }
+
+        function delPostAdmin(id) {
+            if (!confirm('Delete?')) return;
+            let posts = getStore('posts', []).filter(p => p.id !== id);
+            saveStore('posts', posts);
+            loadAdmin();
+        }
+    </script>
+
+</body>
+
+</html>

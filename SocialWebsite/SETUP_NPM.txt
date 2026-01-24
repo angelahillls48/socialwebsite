@@ -1,0 +1,63 @@
+🎓 SCHOOLHUB - Node.js Server Setup
+
+========================================
+WHAT YOU HAVE
+========================================
+
+✅ HTML website (school.html) - Works offline
+✅ Node.js server (server-simple.js) - No npm needed
+✅ Batch file (start-server.bat) - Easy launcher
+
+========================================
+HOW TO RUN WITH NODE.JS
+========================================
+
+STEP 1: Install Node.js
+- Download from: https://nodejs.org (LTS version)
+- Install it (takes 2 minutes)
+- Restart your computer
+
+STEP 2: Run the Server
+- Double-click: start-server.bat
+  OR
+- Open PowerShell and run:
+  cd C:\Users\USER\OneDrive\Desktop\SocialWebsite
+  node server-simple.js
+
+STEP 3: Open Website
+- Go to: http://localhost:3000
+- Register and start using!
+
+========================================
+OR USE OFFLINE VERSION (No Installation)
+========================================
+
+Just open: public\school.html
+- Works 100% offline
+- No server needed
+- Data saved in browser
+
+========================================
+FEATURES
+========================================
+
+✅ Student & Teacher accounts
+✅ Post text updates with categories
+✅ Teacher announcements
+✅ Direct messaging
+✅ Search posts
+✅ Profile editing
+✅ Admin moderation
+
+========================================
+QUICK START
+========================================
+
+1. Install Node.js from nodejs.org
+2. Double-click: start-server.bat
+3. Open: http://localhost:3000
+4. Register account
+5. Start posting!
+
+========================================
+Need help? Just ask!

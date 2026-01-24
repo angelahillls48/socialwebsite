@@ -1,0 +1,436 @@
+<!-- Login/Signup/Forgot Password Modal -->
+<div id="auth-modal" style="display: flex; align-items: center; justify-content: center; position: fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.3); z-index: 1000;">
+  <div style="background:#fff; padding:30px 40px; border-radius:8px; min-width:320px; box-shadow:0 2px 8px rgba(0,0,0,0.08); position:relative;">
+    <h2 id="auth-title">Login</h2>
+    <form id="login-form">
+      <div>
+        <label>Email:</label><br>
+        <input type="email" id="login-email" required style="width:100%;padding:8px;margin-bottom:10px;">
+      </div>
+      <div>
+        <label>Password:</label><br>
+        <input type="password" id="login-password" required style="width:100%;padding:8px;margin-bottom:10px;">
+      </div>
+      <button type="submit" style="width:100%;background:#2d6cdf;color:#fff;padding:10px;border:none;border-radius:4px;font-weight:bold;">Login</button>
+      <div style="margin-top:10px;text-align:right;">
+        <a href="#" id="show-forgot" style="font-size:0.95em;">Forgot password?</a>
+      </div>
+      <div style="margin-top:10px;text-align:center;">
+        <span>Don't have an account? <a href="#" id="show-signup">Sign Up</a></span>
+      </div>
+    </form>
+    <form id="signup-form" style="display:none;">
+      <div>
+        <label>Name:</label><br>
+        <input type="text" id="signup-name" required style="width:100%;padding:8px;margin-bottom:10px;">
+      </div>
+      <div>
+        <label>Email:</label><br>
+        <input type="email" id="signup-email" required style="width:100%;padding:8px;margin-bottom:10px;">
+      </div>
+      <div>
+        <label>Password:</label><br>
+        <input type="password" id="signup-password" required style="width:100%;padding:8px;margin-bottom:10px;">
+      </div>
+      <button type="submit" style="width:100%;background:#2d6cdf;color:#fff;padding:10px;border:none;border-radius:4px;font-weight:bold;">Sign Up</button>
+      <div style="margin-top:10px;text-align:center;">
+        <span>Already have an account? <a href="#" id="show-login">Login</a></span>
+      </div>
+    </form>
+    <form id="forgot-form" style="display:none;">
+      <div>
+        <label>Enter your email to reset password:</label><br>
+        <input type="email" id="forgot-email" required style="width:100%;padding:8px;margin-bottom:10px;">
+      </div>
+      <button type="submit" style="width:100%;background:#2d6cdf;color:#fff;padding:10px;border:none;border-radius:4px;font-weight:bold;">Reset Password</button>
+      <div style="margin-top:10px;text-align:center;">
+        <a href="#" id="back-login">Back to Login</a>
+      </div>
+    </form>
+    <div id="auth-message" style="color:red; margin-top:10px; min-height:20px;"></div>
+  </div>
+</div>
+
+<script>
+  // Simple in-memory user store
+  let users = [];
+  let loggedInUser = null;
+
+  const modal = document.getElementById('auth-modal');
+  const loginForm = document.getElementById('login-form');
+  const signupForm = document.getElementById('signup-form');
+  const forgotForm = document.getElementById('forgot-form');
+  const authTitle = document.getElementById('auth-title');
+  const authMessage = document.getElementById('auth-message');
+
+  // Show/hide forms
+  function showLogin() {
+    loginForm.style.display = '';
+    signupForm.style.display = 'none';
+    forgotForm.style.display = 'none';
+    authTitle.textContent = 'Login';
+    authMessage.textContent = '';
+  }
+  function showSignup() {
+    loginForm.style.display = 'none';
+    signupForm.style.display = '';
+    forgotForm.style.display = 'none';
+    authTitle.textContent = 'Sign Up';
+    authMessage.textContent = '';
+  }
+  function showForgot() {
+    loginForm.style.display = 'none';
+    signupForm.style.display = 'none';
+    forgotForm.style.display = '';
+    authTitle.textContent = 'Forgot Password';
+    authMessage.textContent = '';
+  }
+
+  document.getElementById('show-signup').onclick = (e) => { e.preventDefault(); showSignup(); };
+  document.getElementById('show-login').onclick = (e) => { e.preventDefault(); showLogin(); };
+  document.getElementById('show-forgot').onclick = (e) => { e.preventDefault(); showForgot(); };
+  document.getElementById('back-login').onclick = (e) => { e.preventDefault(); showLogin(); };
+
+  // Login
+  loginForm.onsubmit = function(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const user = users.find(u => u.email === email && u.password === password);
+    if (user) {
+      loggedInUser = user;
+      modal.style.display = 'none';
+      document.getElementById('user-greeting').textContent = `Welcome, ${user.name}!`;
+      document.getElementById('logout-btn').style.display = '';
+    } else {
+      authMessage.textContent = 'Invalid email or password.';
+    }
+  };
+
+  // Signup
+  signupForm.onsubmit = function(e) {
+    e.preventDefault();
+    const name = document.getElementById('signup-name').value.trim();
+    const email = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+    if (users.some(u => u.email === email)) {
+      authMessage.textContent = 'Email already registered.';
+      return;
+    }
+    users.push({ name, email, password });
+    authMessage.style.color = 'green';
+    authMessage.textContent = 'Registration successful! Please login.';
+    setTimeout(() => {
+      showLogin();
+      authMessage.style.color = 'red';
+    }, 1200);
+  };
+
+  // Forgot password
+  forgotForm.onsubmit = function(e) {
+    e.preventDefault();
+    const email = document.getElementById('forgot-email').value.trim();
+    const user = users.find(u => u.email === email);
+    if (user) {
+      authMessage.style.color = 'green';
+      authMessage.textContent = 'Password reset link sent to your email (demo only).';
+    } else {
+      authMessage.style.color = 'red';
+      authMessage.textContent = 'Email not found.';
+    }
+    setTimeout(() => { authMessage.textContent = ''; authMessage.style.color = 'red'; }, 2000);
+  };
+
+  // Logout
+  function logout() {
+    loggedInUser = null;
+    document.getElementById('user-greeting').textContent = '';
+    document.getElementById('logout-btn').style.display = 'none';
+    modal.style.display = 'flex';
+    showLogin();
+  }
+  window.logout = logout;
+
+  // Show modal on load
+  window.onload = function() {
+    modal.style.display = 'flex';
+    showLogin();
+    document.getElementById('logout-btn').style.display = 'none';
+  };
+</script>
+
+<!-- Add this greeting and logout button to your header or nav -->
+<div style="text-align:right; margin:10px 30px 0 0;">
+  <span id="user-greeting" style="font-weight:bold;"></span>
+  <button id="logout-btn" onclick="logout()" style="display:none; background:#e53935; color:#fff; border:none; border-radius:4px; padding:6px 14px; margin-left:10px; font-weight:bold; cursor:pointer;">Logout</button>
+</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #2d6cdf;
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+        }
+        nav {
+            background: #1b3a6b;
+            padding: 10px 0;
+            text-align: center;
+        }
+        nav a {
+            color: #fff;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        h2 {
+            color: #2d6cdf;
+        }
+        ul.resources {
+            list-style: none;
+            padding: 0;
+        }
+        ul.resources li {
+            background: #eaf0fb;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        footer {
+            background: #2d6cdf;
+            color: #fff;
+            text-align: center;
+            padding: 10px 0;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Student Portal</h1>
+        <p>Welcome! Learn and grow with our resources.</p>
+<!—-Add your live site link below -->
+    <div style="margin-top:10px;">
+        <a href="https://yourhostedsite.com" target="_blank" style="background:#28a745; color:#fff; padding:8px 16px; border-radius:5px; text-decoration:none; font-weight:bold;">
+            Visit Live Site
+        </a>
+
+    </header>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#resources">Resources</a>
+        <a href="#contact">Contact</a>
+    </nav>
+    <div class="container" id="home">
+        <h2>About This Portal</h2>
+        <p>This portal is designed to help students learn new skills and access helpful resources.</p>
+    </div>
+    <div class="container" id="resources">
+        <h2>Learning Resources</h2>
+        <ul class="resources">
+            <li>
+                <strong>HTML & CSS Basics</strong><br>
+                <a href="https://www.w3schools.com/" target="_blank">W3Schools</a>
+            </li>
+            <li>
+                <strong>JavaScript for Beginners</strong><br>
+                <a href="https://javascript.info/" target="_blank">JavaScript.info</a>
+            </li>
+            <li>
+                <strong>FreeCodeCamp</strong><br>
+                <a href="https://www.freecodecamp.org/" target="_blank">freeCodeCamp</a>
+            </li>
+        </li>
+        <li>
+            <strong>MATH FOR STUDENTS</strong><br>
+            <a href="https://ntce.gov.ng/" target="_blank">NATIONAL TEACHERS INSTITUTE</a>
+            <li>
+            <strong>SCIENCE FOR STUDENTS</strong><br> 
+            <a href="https://www.khanacademy.org/" target="_blank">KHAN ACADEMY</a>
+            <li>
+            <strong>ENGLISH FOR STUDENTS</strong><br> 
+            <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank">OXFORD LEARNERS DICTIONARIES</a>
+            <li>
+            <strong>SOCIAL STUDIES FOR STUDENTS</strong><br> 
+            <a href="https://www.britannica.com/" target="_blank">BRITANNICA</a>
+            <li>
+            <strong>RELIGIOUS AND MORAL EDUCATION FOR STUDENTS</strong><br> 
+            <a href="https://www.biblegateway.com/" target="_blank">BIBLE GATEWAY</a>
+            <li>
+                <strong>COMPUTER STUDIES FOR STUDENTS</strong><br>
+                <a href="https://www.codecademy.com/" target="_blank">CODECADEMY</a>
+            </li>
+            <strong>AGRICULTURAL SCIENCE FOR STUDENTS</strong><br> 
+            <a href="https://www.agriculture.com/" target="_blank">AGRICULTURE.COM</a>
+        </li>
+        <li>
+            <strong>BUSINESS STUDIES FOR STUDENTS</strong><br> 
+            <a href="https://www.investopedia.com/" target="_blank">INVESTOPEDIA</a>
+        </li>
+        <li>
+            <strong>VOCATIONAL STUDIES FOR STUDENTS</strong><br> 
+            <a href="https://www.coursera.org/" target="_blank">COURSERA</a>
+        </li>
+        <li>
+            <strong>FRENCH LANGUAGE FOR STUDENTS</strong><br> 
+            <a href="https://www.duolingo.com/" target="_blank">DUOLINGO</a>
+        </li>
+        <li>
+            <STRONG></STRONG> ELECTRICAL ENGINEERING FOR STUDENTS<br> 
+            <a href="https://www.electronics-tutorials.ws/" target="_blank
+            <li>
+
+            <strong>ELECTRICAL ENGINEERING FOR STUDENTS</strong><br> 
+            <a href="https://www.electronics-tutorials.ws/" target="_blank">ELECTRONICS TUTORIALS</a>
+        </li>
+        <li>
+                <strong>MECHANICAL ENGINEERING FOR STUDENTS</strong><br> 
+                <a href="https://www.mechanicalc.com/" target="_blank">MECHANICALC</a>
+            </li>
+            <li>
+                <strong>CIVIL ENGINEERING FOR STUDENTS</strong><br> 
+                <a href="https://www.civilengineeringforum.me/" target="_blank">CIVIL ENGINEERING FORUM</a>
+            </li>
+            <li>
+                <strong>EST ENTREPRENEURSHIP FOR STUDENTS</strong><br>
+                <a href="https://www.entrepreneur.com/" target="_blank">ENTREPRENEUR</a>
+            
+            </li>
+            <li>
+                <strong>ARTS AND DESIGN FOR STUDENTS</strong><br> 
+                <a href="https://www.artstation.com/" target="_blank">ART STATION</a>
+            </li>
+            <li>
+                </strong>TECHNICAL DRAWING FOR STUDENTS</strong><br> 
+                <a href="https://www.thedrawingwebsite.com/" target="_blank">THE DRAWING WEBSITE</a>
+            </li>
+            <li>
+                <strong>ETHICAL HACKING FOR STUDENTS</strong><br>
+                <a href="https://www.eccouncil.org/" target="_blank">EC-COUNCIL</a>
+            </li>
+            <li>
+                <strong>WEB DEVELOPMENT FOR STUDENTS</strong><br> 
+                <a href="https://www.theodinproject.com/" target="_blank">THE ODIN PROJECT</a>
+            </li>
+            <li>
+                <strong>APP DEVELOPMENT FOR STUDENTS</strong><br> 
+                <a href="https://developer.android.com/" target="_blank">ANDROID DEVELOPERS</a>
+            </li>
+            <li>
+                <strong>DATA SCIENCE FOR STUDENTS</strong><br> 
+                <a href="https://www.datacamp.com/" target="_blank">DATA CAMP</a>
+            </li>
+            <li>
+                <strong>MACHINE LEARNING FOR STUDENTS</strong><br> 
+                <a href="https://www.coursera.org/learn/machine-learning" target="_blank">COURERA MACHINE LEARNING</a>
+            </li>
+            <li>
+                <strong>CYBER SECURITY FOR STUDENTS</strong><br> 
+                <a href="https://www.cybrary.it/" target="_blank">CYBRARY</a>
+            </li>
+            <li>
+                <strong>CLOUD COMPUTING FOR STUDENTS</strong><br> 
+                <a href="https://aws.amazon.com/training/" target="_blank">AWS TRAINING</a>
+            </li>
+            <li>
+                <strong>ARTIFICIAL INTELLIGENCE FOR STUDENTS</strong><br> 
+                <a href="https://ai.google/education/" target="_blank">GOOGLE AI EDUCATION</a>
+            </li>
+            <li>
+                <strong>BLOCKCHAIN TECHNOLOGY FOR STUDENTS</strong><br> 
+                <a href="https://www.ibm.com/blockchain/what-is-blockchain" target="_blank">IBM BLOCKCHAIN</a>
+            </li>
+            <li>
+                <strong>INTERNET OF THINGS (IOT) FOR STUDENTS</strong><br> 
+                <a href="https://www.iotforall.com/" target="_blank">IOT FOR ALL</a>
+            </li>
+            <li>
+                <strong>BIG DATA FOR STUDENTS</strong><br> 
+                <a href="https://www.sas.com/en_us/insights/big-data/what-is-big-data.html" target="_blank">SAS BIG DATA</a>
+            </li>
+            ,<li>
+                <strong>DEVOPS FOR STUDENTS</strong><br>
+                <strong>SOFTWARE DEVELOPMENT FOR STUDENTS</strong><br> 
+                <a href="https://www.atlassian.com/software-development" target="_blank">ATLASSIAN SOFTWARE DEVELOPMENT</a>
+            </li>
+            <li>
+                <strong>GAME DEVELOPMENT FOR STUDENTS</strong><br> 
+                <a href="https://www.unity.com/" target="_blank">UNITY</a>
+            </li>
+            <li>
+                <strong>UI/UX DESIGN FOR STUDENTS</strong><br> 
+                <a href="https://www.interaction-design.org/" target="_blank">INTERACTION DESIGN FOUNDATION</a>
+            </li>
+            <li>
+                <strong>DIGITAL MARKETING FOR STUDENTS</strong><br> 
+                <a href="https://www.hubspot.com/digital-marketing" target="_blank">HUBSPOT DIGITAL MARKETING</a>
+            </li>
+            <li>
+                <strong>COSMETOLOGY FOR STUDENTS</strong><br> 
+                <a href="https://www.cosmetology.org/" target="_blank">COSMETOLOGY ASSOCIATION</a>
+            </li>
+            ,<li>
+                <strong>FASHION DESIGN FOR STUDENTS</strong><br> 
+                <a href="https://www.fashionary.org/" target="_blank">FASHIONARY</a>
+            </li>
+            ,<li>
+                <strong>KATERING FOR STUDENTS</strong><br>
+                <a href="https://www.katering.com/" target="_blank">KATERING</a>
+            </li>
+            <li>
+                <strong>TOURISM AND HOSPITALITY FOR STUDENTS</strong><br> 
+                <a href="https://www.hospitalitynet.org/" target="_blank">HOSPITALITY NET</a>
+            </li>
+            <li>
+                <strong>EVENT MANAGEMENT FOR STUDENTS</strong><br> 
+                <a href="https://www.eventmanagerblog.com/" target="_blank">EVENT MANAGER BLOG</a>
+            </li>
+            <li>
+                <strong>PHOTOGRAPHY FOR STUDENTS</strong><br> 
+                <a href="https://www.photographycourse.net/" target="_blank">PHOTOGRAPHY COURSE</a>
+            </li>
+            <li>
+                <strong>FILM MAKING FOR STUDENTS</strong><br> 
+                <a href="https://www.filmmakingstuff.com/" target="_blank">FILM MAKING STUFF</a>
+            </li>
+    </h2>Contact Us</h2>
+    <p>Email:angelahillls48@gmail.com</p>
+    <p><phone>CALL+233531959317</phone></p>
+
+</html>
+    </div>
+    <footer></footer>
+        &copy; 2025 Student Portal.All rights reserved. and designed by MUSA ANABIE
+        ,<footer>
+            <script>
+                // Smooth scrolling for navigation links
+                document.querySelectorAll('nav a').forEach(anchor => {
+                    anchor.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        document.querySelector(this.getAttribute('href')).scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    });
+                }
